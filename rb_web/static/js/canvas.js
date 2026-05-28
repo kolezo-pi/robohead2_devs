@@ -1,18 +1,34 @@
 import { $ } from './core.js';
 
 export class CanvasManager {
-  constructor(ctx, width, height) {
-    this.ctx = ctx;
-    this.width = width;
-    this.height = height;
+  constructor(wsManager) {
+    this.wsManager = wsManager;
+    const canvas = $('paint');
+    this.ctx = canvas.getContext('2d');
+    this.width = canvas.width;
+    this.height = canvas.height;
     this.drawing = false;
     this.last = null;
     this.lastRemote = null;
     this.isSyncing = false;
     this.pendingSync = null;
     this.lastDrawSentAt = 0;
-    this.wsManager = null;
+    
+    // Register handler for incoming WS messages
+    this.wsManager.onMessage((data) => this.handleWsMessage(data));
+    
     this.setupEvents();
+  }
+  
+  handleWsMessage(data) {
+    if (data.type === 'canvas_history') {
+      this.replayHistory(data.commands);
+    } else if (data.type === 'draw' || data.type === 'clear') {
+      // Remote draw/clear command - replay it
+      if (!this.drawing) {
+        this.replayHistory([data]);
+      }
+    }
   }
 
   clear(color = '#ffffff', send = true) {

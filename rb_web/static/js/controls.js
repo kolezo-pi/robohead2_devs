@@ -114,4 +114,4 @@ export class ControlsManager {
   sendEars() {
     API.post('/api/ears', { left: +$('earL').value, right: +$('earR').value, duration: 0.0 });
   }
-}m
+}

@@ -1,10 +1,14 @@
 import { $ } from './core.js';
 
 export class WebSocketManager {
-  constructor(onMessage) {
+  constructor() {
     this.ws = null;
-    this.onMessage = onMessage;
     this.reconnectTimer = null;
+    this.messageHandlers = [];
+  }
+
+  onMessage(handler) {
+    this.messageHandlers.push(handler);
   }
 
   connect() {
@@ -24,7 +28,10 @@ export class WebSocketManager {
     };
     this.ws.onerror = () => $('connection').textContent = 'Ошибка';
     this.ws.onmessage = (ev) => {
-      try { this.onMessage(JSON.parse(ev.data)); }
+      try { 
+        const data = JSON.parse(ev.data);
+        this.messageHandlers.forEach(h => h(data));
+      }
       catch (e) { console.error('WS Parse Error:', e); }
     };
   }
