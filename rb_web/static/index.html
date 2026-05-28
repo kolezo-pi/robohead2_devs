@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Robohead Control</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="status-bar">
+      <span id="connection" class="badge offline">Отключено</span>
+      <span id="battery">Батарея: --</span>
+      <span id="doa">DoA: --</span>
+    </div>
+    <img id="cameraStream" src="/camera.mjpg" alt="Camera">
+  </header>
+
+  <main class="grid">
+    <section class="panel">
+      <h3>🎨 Холст</h3>
+      <div class="canvas-wrap">
+        <canvas id="paint" width="1080" height="1080"></canvas>
+      </div>
+      <div class="controls-row">
+        <input type="color" id="paintColor" value="#ff0000">
+        <input type="range" id="brush" min="2" max="50" value="12">
+        <button id="clearPaint">Очистить</button>
+        <input type="color" id="background" value="#ffffff">
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>🕹️ Управление</h3>
+      <div id="joystick"><div id="stick"></div></div>
+      <div id="neckReadout" class="readout">V 0 | H 0</div>
+      
+      <h3>👂 Уши</h3>
+      <div class="controls-row">
+        <input type="range" id="earL" min="-90" max="90" value="0"> L
+        <input type="range" id="earR" min="-90" max="90" value="0"> R
+      </div>
+      <div class="presets">
+        <button data-ears="0,0">0</button>
+        <button data-ears="30,30">↑</button>
+        <button data-ears="-30,-30">↓</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>🔊 Аудио & LED</h3>
+      <div class="controls-row">
+        <button id="listenAudio">Listen</button>
+        <input type="range" id="volume" min="0" max="100" value="60">
+      </div>
+      <div class="controls-row">
+        <input type="text" id="ttsText" placeholder="Текст речи..." style="flex:1">
+        <select id="voice"><option value="eugene">Eugene</option><option value="kseniya">Kseniya</option></select>
+        <button id="speak">🗣️</button>
+      </div>
+      <div class="controls-row">
+        <input type="color" id="ledColor" value="#24d18b">
+        <button id="setLed">LED Color</button>
+        <input type="range" id="brightness" min="0" max="100" value="80">
+      </div>
+      <div class="presets">
+        <button data-mode="0">Off</button>
+        <button data-mode="1">Blink</button>
+        <button data-mode="2">Breath</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>📼 Медиа</h3>
+      <input type="file" id="mediaUpload" accept="video/*,audio/*,image/*">
+      <label><input type="checkbox" id="mediaLoop"> Зациклить</label>
+      <button id="uploadMedia">Загрузить & Играть</button>
+      <div id="uploadProgress" class="readout"></div>
+      
+      <div class="controls-row">
+        <input type="text" id="videoPath" placeholder="Video path" style="flex:1">
+        <input type="text" id="audioPath" placeholder="Audio path" style="flex:1">
+      </div>
+      <div class="controls-row">
+        <button id="playMedia">▶️ Play</button>
+        <button id="stopMedia">⏹ Stop</button>
+      </div>
+      <button id="toggleCameraDisplay" data-enabled="false" class="btn-secondary">📷 Показать камеру на дисплее</button>
+    </section>
+  </main>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
