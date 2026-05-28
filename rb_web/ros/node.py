@@ -25,7 +25,7 @@ class RoboheadWebNode(Node):
         self.pub_display = self.create_publisher(Image, "/robohead/media_driver/stream", 1)
         self.pub_led_manual = self.create_publisher(ColorArray, "/robohead/respeaker_driver/set_color_manual", 10)
         
-        self._clients = {}
+        self._service_clients = {}
         for name, srv_type, topic in [
             ("neck", Move, "/robohead/neck_driver/neck_set_angle"),
             ("ears", Move, "/robohead/ears_driver/ears_set_angle"),
@@ -37,7 +37,7 @@ class RoboheadWebNode(Node):
             ("led_color", ColorSrv, "/robohead/respeaker_driver/set_color_all"),
             ("led_palette", ColorPalette, "/robohead/respeaker_driver/set_color_palette"),
         ]:
-            self._clients[name] = self.create_client(srv_type, topic)
+            self._service_clients[name] = self.create_client(srv_type, topic)
         
         self.state = RobotState()
         self.canvas = CanvasManager()
@@ -94,7 +94,7 @@ class RoboheadWebNode(Node):
             return False
     
     async def call_service(self, client_name: str, request, timeout: float = 4.0):
-        client = self._clients.get(client_name)
+        client = self._service_clients.get(client_name)
         if not client:
             return {"ok": False, "error": "unknown_service"}
         
