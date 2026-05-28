@@ -22,8 +22,11 @@ async def styles_css():
 @router.get("/camera.mjpg")
 async def camera_stream(request: Request, node=Depends(get_node)):
     async def generate():
+        last_frame_time = 0
         while not await request.is_disconnected():
-            frame = image_msg_to_bgr(node.state.camera) if node.state.camera else None
+            with node.state.lock:
+                camera_msg = node.state.camera
+            frame = image_msg_to_bgr(camera_msg) if camera_msg else None
             if frame is not None:
                 jpeg = encode_jpeg(frame, settings.camera_max_width, settings.camera_quality)
                 if jpeg:
